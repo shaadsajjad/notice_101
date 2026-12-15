@@ -1,0 +1,33 @@
+// DO NOT EDIT. This is code generated via package:easy_localization/generate.dart
+
+// ignore_for_file: constant_identifier_names
+
+abstract class LocaleKeys {
+  static const app_title = 'app.title';
+  static const app_switch_language = 'app.switch_language';
+  static const app = 'app';
+  static const notices_title = 'notices.title';
+  static const notices_mark_all_read = 'notices.mark_all_read';
+  static const notices_new_badge = 'notices.new_badge';
+  static const notices_filter_all = 'notices.filter.all';
+  static const notices_filter_unread = 'notices.filter.unread';
+  static const notices_filter = 'notices.filter';
+  static const notices_category_classes = 'notices.category.classes';
+  static const notices_category_exams = 'notices.category.exams';
+  static const notices_category_general = 'notices.category.general';
+  static const notices_category = 'notices.category';
+  static const notices_empty_title = 'notices.empty.title';
+  static const notices_empty_message = 'notices.empty.message';
+  static const notices_empty = 'notices.empty';
+  static const notices_caught_up_title = 'notices.caught_up.title';
+  static const notices_caught_up_message = 'notices.caught_up.message';
+  static const notices_caught_up = 'notices.caught_up';
+  static const notices_error_title = 'notices.error.title';
+  static const notices_error_message = 'notices.error.message';
+  static const notices_error_retry = 'notices.error.retry';
+  static const notices_error = 'notices.error';
+  static const notices_save_failed_all = 'notices.save_failed.all';
+  static const notices_save_failed_retry = 'notices.save_failed.retry';
+  static const notices_save_failed = 'notices.save_failed';
+  static const notices = 'notices';
+}
