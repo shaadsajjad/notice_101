@@ -5,16 +5,74 @@ import 'package:notice_101/app/theme/app_spacing.dart';
 import 'package:notice_101/features/notices/domain/notice.dart';
 import 'package:notice_101/features/notices/presentation/notice_text.dart';
 
-/// One notice in the list.
+/// One notice in the list. Tapping it opens the full text in place.
 ///
 /// Unread notices differ by more than colour: the title is bold and a "New"
 /// label is shown. Read ones fade back, using a colour that stays readable.
 class NoticeCard extends StatelessWidget {
-  const new({required this.notice, required this.now, super.key});
+  const new({
+    required this.notice,
+    required this.now,
+    required this.isOpen,
+    required this.onTap,
+    super.key,
+  });
 
   final Notice notice;
 
   /// The server's time, used for "2 h ago".
+  final DateTime now;
+
+  final bool isOpen;
+  final VoidCallback onTap;
+
+  static const _openDuration = Duration(milliseconds: 200);
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        expanded: isOpen,
+        child: Card(
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: AnimatedSize(
+                duration: reduceMotion ? Duration.zero : _openDuration,
+                curve: Curves.easeOut,
+                alignment: Alignment.topCenter,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _Header(notice: notice, now: now),
+                    if (isOpen) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      Text(
+                        context.noticeBody(notice),
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The icon, title, time and "New" label, shown open or closed.
+class _Header extends StatelessWidget {
+  const new({required this.notice, required this.now});
+
+  final Notice notice;
   final DateTime now;
 
   @override
@@ -24,53 +82,42 @@ class NoticeCard extends StatelessWidget {
     final time = context.timeAgo(notice.publishedAt, now: now);
     final category = context.categoryName(notice.category);
 
-    return MergeSemantics(
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Row(
+    return Row(
+      children: [
+        _CategoryIcon(category: notice.category, isRead: notice.isRead),
+        const SizedBox(width: AppSpacing.md),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _CategoryIcon(category: notice.category, isRead: notice.isRead),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      context.noticeTitle(notice),
-                      style: text.titleMedium?.copyWith(
-                        fontWeight: notice.isRead
-                            ? FontWeight.w400
-                            : FontWeight.w700,
-                        color: notice.isRead
-                            ? colors.onSurfaceVariant
-                            : colors.onSurface,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      '$time · $category',
-                      style: text.bodySmall?.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
+              Text(
+                context.noticeTitle(notice),
+                style: text.titleMedium?.copyWith(
+                  fontWeight: notice.isRead ? FontWeight.w400 : FontWeight.w700,
+                  color: notice.isRead
+                      ? colors.onSurfaceVariant
+                      : colors.onSurface,
                 ),
               ),
-              if (!notice.isRead) ...[
-                const SizedBox(width: AppSpacing.sm),
-                Text(
-                  context.tr(LocaleKeys.notices_new_badge),
-                  style: text.labelLarge?.copyWith(
-                    color: colors.onPrimaryContainer,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                '$time · $category',
+                style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+              ),
             ],
           ),
         ),
-      ),
+        if (!notice.isRead) ...[
+          const SizedBox(width: AppSpacing.sm),
+          Text(
+            context.tr(LocaleKeys.notices_new_badge),
+            style: text.labelLarge?.copyWith(
+              color: colors.onPrimaryContainer,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

@@ -1,7 +1,8 @@
 {
   "app": {
     "title": "Notice 101",
-    "switch_language": "Switch to Bangla"
+    "switch_language": "Switch to Bangla",
+    "more": "More options"
   },
   "notices": {
     "title": "Notices",
@@ -30,7 +31,7 @@
       "retry": "Retry"
     },
     "save_failed": {
-      "one": "Couldn't mark as read",
+      "single": "Couldn't mark as read",
       "all": "Couldn't mark all as read",
       "retry": "Retry"
     },
@@ -45,7 +46,7 @@
     "yesterday": "Yesterday"
   },
   "debug": {
-    "title": "Debug options",
-    "fail_next_load": "Reload and fail once"
+    "fail_next_load": "Reload and fail once",
+    "fail_next_save": "Fail the next save"
   }
 }

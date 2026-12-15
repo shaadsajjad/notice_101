@@ -148,7 +148,7 @@ void main() {
     repository
       ..failLoads = true
       ..pending = Completer<void>();
-    await tester.tap(find.byIcon(Icons.bug_report_outlined));
+    await tester.tap(find.byTooltip('More options'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Reload and fail once'));
     await tester.pump();
@@ -190,6 +190,99 @@ void main() {
     expect(badge('২'), findsOneWidget);
   });
 
+  testWidgets('tapping opens a notice in place and marks it read', (
+    tester,
+  ) async {
+    repository.pendingSave = Completer<void>();
+    await pumpApp(tester, repository);
+    expect(find.text('Body a'), findsNothing);
+
+    await tester.tap(find.text('Title a'));
+    await tester.pump();
+
+    // The save is still running, but the screen has already changed.
+    expect(find.text('Body a'), findsOneWidget);
+    expect(find.text('New'), findsOneWidget);
+    expect(badge('1'), findsOneWidget);
+
+    repository.pendingSave!.complete();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Title a'));
+    await tester.pumpAndSettle();
+    expect(find.text('Body a'), findsNothing);
+    expect(repository.saves, ['a']);
+  });
+
+  testWidgets('a failed save turns the notice unread and Retry fixes it', (
+    tester,
+  ) async {
+    repository.failSaves = true;
+    await pumpApp(tester, repository);
+
+    await tester.tap(find.text('Title a'));
+    await tester.pumpAndSettle();
+    expect(find.text("Couldn't mark as read"), findsOneWidget);
+    expect(badge('2'), findsOneWidget);
+    // The user can keep reading.
+    expect(find.text('Body a'), findsOneWidget);
+
+    repository.failSaves = false;
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(badge('1'), findsOneWidget);
+    expect(find.text("Couldn't mark as read"), findsNothing);
+  });
+
+  testWidgets('the snackbar goes away by itself', (tester) async {
+    repository.failSaves = true;
+    await pumpApp(tester, repository);
+    await tester.tap(find.text('Title a'));
+    await tester.pumpAndSettle();
+
+    await tester.pump(const Duration(seconds: 7));
+    await tester.pumpAndSettle();
+
+    expect(find.text("Couldn't mark as read"), findsNothing);
+  });
+
+  testWidgets('Mark all read rolls back on failure, then Retry works', (
+    tester,
+  ) async {
+    repository.failSaves = true;
+    await pumpApp(tester, repository);
+
+    await tester.tap(find.text('Mark all read'));
+    await tester.pumpAndSettle();
+    expect(find.text("Couldn't mark all as read"), findsOneWidget);
+    expect(badge('2'), findsOneWidget);
+
+    repository.failSaves = false;
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(find.byType(UnreadBadge), findsNothing);
+    final button = tester.widget<TextButton>(
+      find.widgetWithText(TextButton, 'Mark all read'),
+    );
+    expect(button.enabled, isFalse);
+  });
+
+  testWidgets('with the Unread chip, an opened notice stays until closed', (
+    tester,
+  ) async {
+    await pumpApp(tester, repository);
+    await tester.tap(find.text('Unread'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Title a'));
+    await tester.pumpAndSettle();
+    expect(find.text('Body a'), findsOneWidget);
+
+    await tester.tap(find.text('Title a'));
+    await tester.pumpAndSettle();
+    expect(find.text('Title a'), findsNothing);
+    expect(find.text('Title c'), findsOneWidget);
+  });
+
   testWidgets('fits a small phone with large text', (tester) async {
     tester.view
       ..physicalSize = const Size(320, 568)
@@ -198,8 +291,10 @@ void main() {
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
-    await pumpApp(tester, repository);
-
-    expect(tester.takeException(), isNull);
+    for (final locale in AppLocalization.supportedLocales) {
+      await pumpApp(tester, repository, locale: locale);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 }

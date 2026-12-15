@@ -5,6 +5,7 @@
 abstract class LocaleKeys {
   static const app_title = 'app.title';
   static const app_switch_language = 'app.switch_language';
+  static const app_more = 'app.more';
   static const app = 'app';
   static const notices_title = 'notices.title';
   static const notices_mark_all_read = 'notices.mark_all_read';
@@ -26,6 +27,7 @@ abstract class LocaleKeys {
   static const notices_error_message = 'notices.error.message';
   static const notices_error_retry = 'notices.error.retry';
   static const notices_error = 'notices.error';
+  static const notices_save_failed_single = 'notices.save_failed.single';
   static const notices_save_failed_all = 'notices.save_failed.all';
   static const notices_save_failed_retry = 'notices.save_failed.retry';
   static const notices_save_failed = 'notices.save_failed';
@@ -38,7 +40,7 @@ abstract class LocaleKeys {
   static const time_hours_ago = 'time.hours_ago';
   static const time_yesterday = 'time.yesterday';
   static const time = 'time';
-  static const debug_title = 'debug.title';
   static const debug_fail_next_load = 'debug.fail_next_load';
+  static const debug_fail_next_save = 'debug.fail_next_save';
   static const debug = 'debug';
 }
