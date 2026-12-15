@@ -11,4 +11,8 @@ part 'notice_board.freezed.dart';
 abstract class NoticeBoard with _$NoticeBoard {
   const factory({required DateTime serverTime, required List<Notice> notices}) =
       _NoticeBoard;
+
+  const new _();
+
+  int get unreadCount => notices.where((notice) => !notice.isRead).length;
 }
