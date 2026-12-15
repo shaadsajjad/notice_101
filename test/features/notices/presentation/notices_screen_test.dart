@@ -1,0 +1,205 @@
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:notice_101/app/localization/app_localization.dart';
+import 'package:notice_101/features/notices/domain/notice.dart';
+import 'package:notice_101/features/notices/presentation/widgets/notices_skeleton.dart';
+import 'package:notice_101/features/notices/presentation/widgets/unread_badge.dart';
+
+import '../../../helpers/fake_notices_repository.dart';
+import '../../../helpers/pump_app.dart';
+
+void main() {
+  late FakeNoticesRepository repository;
+
+  setUp(() {
+    repository = FakeNoticesRepository([
+      buildNotice('a'),
+      buildNotice('b', isRead: true),
+      buildNotice('c', category: NoticeCategory.classes),
+    ]);
+  });
+
+  Finder badge(String count) =>
+      find.descendant(of: find.byType(UnreadBadge), matching: find.text(count));
+
+  Future<void> pullToRefresh(WidgetTester tester) async {
+    await tester.fling(find.text('Title a'), const Offset(0, 400), 1000);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('shows the skeleton until the notices arrive', (tester) async {
+    repository.pending = Completer<void>();
+    await pumpApp(tester, repository);
+    expect(find.byType(NoticesSkeleton), findsOneWidget);
+
+    repository.pending!.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(NoticesSkeleton), findsNothing);
+    expect(find.text('Title a'), findsOneWidget);
+    expect(find.text('2 h ago · Classes'), findsOneWidget);
+  });
+
+  testWidgets('unread notices have a label, a bold title and a count', (
+    tester,
+  ) async {
+    await pumpApp(tester, repository);
+
+    FontWeight? weightOf(String title) =>
+        tester.widget<Text>(find.text(title)).style?.fontWeight;
+
+    expect(find.text('New'), findsNWidgets(2));
+    expect(badge('2'), findsOneWidget);
+    expect(weightOf('Title a'), FontWeight.w700);
+    expect(weightOf('Title b'), FontWeight.w400);
+  });
+
+  testWidgets('the Unread chip hides read notices', (tester) async {
+    await pumpApp(tester, repository);
+
+    await tester.tap(find.text('Unread'));
+    await tester.pumpAndSettle();
+    expect(find.text('Title a'), findsOneWidget);
+    expect(find.text('Title b'), findsNothing);
+
+    await tester.tap(find.text('All'));
+    await tester.pumpAndSettle();
+    expect(find.text('Title b'), findsOneWidget);
+  });
+
+  testWidgets('the Unread chip says so when everything is read', (
+    tester,
+  ) async {
+    repository.notices = [buildNotice('a', isRead: true)];
+    await pumpApp(tester, repository);
+    expect(find.byType(UnreadBadge), findsNothing);
+
+    await tester.tap(find.text('Unread'));
+    await tester.pumpAndSettle();
+
+    expect(find.text("You're all caught up"), findsOneWidget);
+    expect(find.text('All'), findsOneWidget);
+  });
+
+  testWidgets('shows the empty view when there are no notices', (tester) async {
+    repository.notices = [];
+    await pumpApp(tester, repository);
+
+    expect(find.text('No notices yet'), findsOneWidget);
+    expect(find.text('Unread'), findsNothing);
+  });
+
+  testWidgets('Retry on the error view shows the skeleton, then the list', (
+    tester,
+  ) async {
+    repository.failLoads = true;
+    await pumpApp(tester, repository);
+    expect(find.text("Couldn't load notices"), findsOneWidget);
+
+    // The error stays until the user acts.
+    await tester.pump(const Duration(minutes: 1));
+    expect(repository.loadCount, 1);
+
+    repository
+      ..failLoads = false
+      ..pending = Completer<void>();
+    await tester.tap(find.text('Retry'));
+    await tester.pump();
+    expect(find.byType(NoticesSkeleton), findsOneWidget);
+
+    repository.pending!.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('Title a'), findsOneWidget);
+  });
+
+  testWidgets('pull to refresh shows new notices', (tester) async {
+    await pumpApp(tester, repository);
+
+    repository.notices = [buildNotice('d'), ...repository.notices];
+    await pullToRefresh(tester);
+
+    expect(find.text('Title d'), findsOneWidget);
+    expect(badge('3'), findsOneWidget);
+  });
+
+  testWidgets('a failed refresh keeps the list and offers Retry', (
+    tester,
+  ) async {
+    await pumpApp(tester, repository);
+
+    repository.failLoads = true;
+    await pullToRefresh(tester);
+    expect(find.text("Couldn't refresh notices"), findsOneWidget);
+    expect(find.text('Title a'), findsOneWidget);
+
+    repository
+      ..failLoads = false
+      ..notices = [buildNotice('d')];
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(find.text('Title d'), findsOneWidget);
+  });
+
+  testWidgets('the debug menu reloads from the skeleton', (tester) async {
+    await pumpApp(tester, repository);
+
+    repository
+      ..failLoads = true
+      ..pending = Completer<void>();
+    await tester.tap(find.byIcon(Icons.bug_report_outlined));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Reload and fail once'));
+    await tester.pump();
+    expect(find.byType(NoticesSkeleton), findsOneWidget);
+    expect(find.byType(UnreadBadge), findsNothing);
+
+    repository.pending!.complete();
+    await tester.pumpAndSettle();
+    expect(find.text("Couldn't load notices"), findsOneWidget);
+    expect(find.byType(UnreadBadge), findsNothing);
+  });
+
+  testWidgets('shows how long ago each notice was published', (tester) async {
+    repository.notices = [
+      buildNotice('a', publishedAt: DateTime(2026, 12, 15, 19, 59, 30)),
+      buildNotice('b', publishedAt: DateTime(2026, 12, 15, 19, 15)),
+      buildNotice('c', publishedAt: DateTime(2026, 12, 14, 23)),
+      buildNotice('d', publishedAt: DateTime(2026, 12, 12, 14)),
+      buildNotice('e', publishedAt: DateTime(2026, 12, 7, 9)),
+    ];
+    await pumpApp(tester, repository);
+
+    for (final time in [
+      'Just now',
+      '45 min ago',
+      'Yesterday',
+      'Sat',
+      '7 Dec',
+    ]) {
+      expect(find.text('$time · Exams'), findsOneWidget);
+    }
+  });
+
+  testWidgets('uses Bangla text and digits', (tester) async {
+    await pumpApp(tester, repository, locale: AppLocalization.bangla);
+
+    expect(find.text('শিরোনাম a'), findsOneWidget);
+    expect(find.text('২ ঘণ্টা আগে · ক্লাস'), findsOneWidget);
+    expect(badge('২'), findsOneWidget);
+  });
+
+  testWidgets('fits a small phone with large text', (tester) async {
+    tester.view
+      ..physicalSize = const Size(320, 568)
+      ..devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    await pumpApp(tester, repository);
+
+    expect(tester.takeException(), isNull);
+  });
+}

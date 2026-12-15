@@ -35,6 +35,27 @@ abstract final class AppTheme {
           side: BorderSide(color: colors.outlineVariant),
         ),
       ),
+      chipTheme: ChipThemeData(
+        showCheckmark: false,
+        backgroundColor: colors.surface,
+        selectedColor: colors.primary,
+        shape: const StadiumBorder(),
+        side: WidgetStateBorderSide.resolveWith(
+          (states) => BorderSide(
+            color: states.contains(WidgetState.selected)
+                ? colors.primary
+                : colors.outline,
+          ),
+        ),
+        labelStyle: text.labelLarge?.copyWith(
+          fontWeight: FontWeight.w600,
+          color: WidgetStateColor.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? colors.onPrimary
+                : colors.onSurfaceVariant,
+          ),
+        ),
+      ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(foregroundColor: colors.onPrimaryContainer),
       ),

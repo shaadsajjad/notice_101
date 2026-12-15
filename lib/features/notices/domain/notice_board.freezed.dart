@@ -212,8 +212,8 @@ return $default(_that.serverTime,_that.notices);case _:
 /// @nodoc
 
 
-class _NoticeBoard implements NoticeBoard {
-  const _NoticeBoard({required this.serverTime, required  List<Notice> notices}): _notices = notices;
+class _NoticeBoard extends NoticeBoard {
+  const _NoticeBoard({required this.serverTime, required  List<Notice> notices}): _notices = notices,super._();
   
 
 @override final  DateTime serverTime;

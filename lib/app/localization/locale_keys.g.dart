@@ -29,5 +29,16 @@ abstract class LocaleKeys {
   static const notices_save_failed_all = 'notices.save_failed.all';
   static const notices_save_failed_retry = 'notices.save_failed.retry';
   static const notices_save_failed = 'notices.save_failed';
+  static const notices_unread_count = 'notices.unread_count';
+  static const notices_loading = 'notices.loading';
+  static const notices_refresh_failed = 'notices.refresh_failed';
   static const notices = 'notices';
+  static const time_just_now = 'time.just_now';
+  static const time_minutes_ago = 'time.minutes_ago';
+  static const time_hours_ago = 'time.hours_ago';
+  static const time_yesterday = 'time.yesterday';
+  static const time = 'time';
+  static const debug_title = 'debug.title';
+  static const debug_fail_next_load = 'debug.fail_next_load';
+  static const debug = 'debug';
 }

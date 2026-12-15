@@ -33,6 +33,19 @@
       "one": "Couldn't mark as read",
       "all": "Couldn't mark all as read",
       "retry": "Retry"
-    }
+    },
+    "unread_count": "{count} unread",
+    "loading": "Loading notices",
+    "refresh_failed": "Couldn't refresh notices"
+  },
+  "time": {
+    "just_now": "Just now",
+    "minutes_ago": "{count} min ago",
+    "hours_ago": "{count} h ago",
+    "yesterday": "Yesterday"
+  },
+  "debug": {
+    "title": "Debug options",
+    "fail_next_load": "Reload and fail once"
   }
 }

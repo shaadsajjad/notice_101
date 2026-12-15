@@ -1,37 +1,13 @@
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:notice_101/app/app.dart';
-import 'package:notice_101/app/localization/app_localization.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-Future<void> _pumpApp(WidgetTester tester) async {
-  // Translations are read from real asset files, which needs real async.
-  await tester.runAsync(() async {
-    await tester.pumpWidget(
-      EasyLocalization(
-        path: AppLocalization.path,
-        supportedLocales: AppLocalization.supportedLocales,
-        fallbackLocale: AppLocalization.english,
-        startLocale: AppLocalization.english,
-        child: const ProviderScope(child: NoticeApp()),
-      ),
-    );
-    await Future<void>.delayed(const Duration(milliseconds: 200));
-  });
-  await tester.pumpAndSettle();
-}
+import '../helpers/fake_notices_repository.dart';
+import '../helpers/pump_app.dart';
 
 void main() {
-  setUp(() async {
-    SharedPreferences.setMockInitialValues({});
-    await EasyLocalization.ensureInitialized();
-  });
-
   testWidgets('switches the screen from English to Bangla', (tester) async {
-    await _pumpApp(tester);
+    await pumpApp(tester, FakeNoticesRepository([]));
     expect(find.text('Notices'), findsOneWidget);
 
     await tester.runAsync(() async {
@@ -45,7 +21,7 @@ void main() {
   });
 
   testWidgets('shows the title at title size', (tester) async {
-    await _pumpApp(tester);
+    await pumpApp(tester, FakeNoticesRepository([]));
 
     final title = tester.renderObject<RenderParagraph>(find.text('Notices'));
     expect(title.text.style?.fontSize, 22);
@@ -55,7 +31,7 @@ void main() {
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
     addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
 
-    await _pumpApp(tester);
+    await pumpApp(tester, FakeNoticesRepository([]));
 
     final context = tester.element(find.text('Notices'));
     expect(Theme.of(context).brightness, Brightness.dark);
