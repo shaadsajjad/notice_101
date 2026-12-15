@@ -9,6 +9,9 @@ extension NoticeText on BuildContext {
   String noticeTitle(Notice notice) =>
       locale == AppLocalization.bangla ? notice.titleBn : notice.titleEn;
 
+  String noticeBody(Notice notice) =>
+      locale == AppLocalization.bangla ? notice.bodyBn : notice.bodyEn;
+
   String categoryName(NoticeCategory category) => tr(switch (category) {
     NoticeCategory.classes => LocaleKeys.notices_category_classes,
     NoticeCategory.exams => LocaleKeys.notices_category_exams,

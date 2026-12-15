@@ -29,6 +29,12 @@ class FakeNoticesRepository implements NoticesRepository {
   int loadCount = 0;
   Completer<void>? pending;
 
+  bool failSaves = false;
+  Completer<void>? pendingSave;
+
+  /// Every save asked for: a notice ID, or "all".
+  final saves = <String>[];
+
   @override
   Future<NoticeBoard> getNotices() async {
     loadCount++;
@@ -41,8 +47,16 @@ class FakeNoticesRepository implements NoticesRepository {
   }
 
   @override
-  Future<void> markRead(String id) async {}
+  Future<void> markRead(String id) => _save(id);
 
   @override
-  Future<void> markAllRead(Iterable<String> ids) async {}
+  Future<void> markAllRead(Iterable<String> ids) => _save('all');
+
+  Future<void> _save(String what) async {
+    saves.add(what);
+    // Read now, so a test can change the outcome for the next save.
+    final shouldFail = failSaves;
+    await pendingSave?.future;
+    if (shouldFail) throw const NoticesException('fake');
+  }
 }

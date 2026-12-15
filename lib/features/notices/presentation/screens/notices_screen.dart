@@ -1,15 +1,14 @@
 import 'dart:async';
 
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:notice_101/app/localization/app_localization.dart';
 import 'package:notice_101/app/localization/locale_keys.g.dart';
 import 'package:notice_101/app/theme/app_spacing.dart';
 import 'package:notice_101/features/notices/presentation/controllers/notices_controller.dart';
-import 'package:notice_101/features/notices/presentation/widgets/debug_menu.dart';
+import 'package:notice_101/features/notices/presentation/widgets/mark_all_read_button.dart';
 import 'package:notice_101/features/notices/presentation/widgets/notices_list.dart';
+import 'package:notice_101/features/notices/presentation/widgets/notices_menu.dart';
 import 'package:notice_101/features/notices/presentation/widgets/notices_message.dart';
 import 'package:notice_101/features/notices/presentation/widgets/notices_skeleton.dart';
 import 'package:notice_101/features/notices/presentation/widgets/unread_badge.dart';
@@ -30,16 +29,25 @@ class NoticesScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Row(
-          children: [
-            Flexible(child: Text(context.tr(LocaleKeys.notices_title))),
-            if (unreadCount > 0) ...[
-              const SizedBox(width: AppSpacing.sm),
-              UnreadBadge(count: unreadCount),
+        // Shrinks to fit when large text leaves little room for the title.
+        title: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            children: [
+              Text(context.tr(LocaleKeys.notices_title)),
+              if (unreadCount > 0) ...[
+                const SizedBox(width: AppSpacing.sm),
+                UnreadBadge(count: unreadCount),
+              ],
             ],
-          ],
+          ),
         ),
-        actions: const [if (kDebugMode) DebugMenu(), _LanguageButton()],
+        actions: [
+          if (notices case AsyncData(:final value)
+              when value.notices.isNotEmpty)
+            MarkAllReadButton(isEnabled: unreadCount > 0),
+          const NoticesMenu(),
+        ],
       ),
       body: switch (notices) {
         AsyncData(:final value) => NoticesList(board: value),
@@ -49,24 +57,6 @@ class NoticesScreen extends ConsumerWidget {
         ),
         AsyncLoading() => const NoticesSkeleton(),
       },
-    );
-  }
-}
-
-/// Switches between English and Bangla. easy_localization saves the choice.
-class _LanguageButton extends StatelessWidget {
-  const new();
-
-  @override
-  Widget build(BuildContext context) {
-    final isEnglish = context.locale == AppLocalization.english;
-
-    return IconButton(
-      icon: const Icon(Icons.translate),
-      tooltip: context.tr(LocaleKeys.app_switch_language),
-      onPressed: () => context.setLocale(
-        isEnglish ? AppLocalization.bangla : AppLocalization.english,
-      ),
     );
   }
 }

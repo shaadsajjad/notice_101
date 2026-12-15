@@ -10,8 +10,10 @@ void main() {
     await pumpApp(tester, FakeNoticesRepository([]));
     expect(find.text('Notices'), findsOneWidget);
 
+    await tester.tap(find.byTooltip('More options'));
+    await tester.pumpAndSettle();
     await tester.runAsync(() async {
-      await tester.tap(find.byIcon(Icons.translate));
+      await tester.tap(find.text('Switch to Bangla'));
       await Future<void>.delayed(const Duration(milliseconds: 200));
     });
     await tester.pumpAndSettle();

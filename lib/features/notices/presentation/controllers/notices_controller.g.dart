@@ -9,14 +9,26 @@ part of 'notices_controller.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 /// Loads the notices and holds them for the screen.
+///
+/// Marking as read is optimistic: the screen changes at once, then the change
+/// is saved. If the save fails, only the notices it changed become unread
+/// again.
 
 @ProviderFor(NoticesController)
 final noticesControllerProvider = NoticesControllerProvider._();
 
 /// Loads the notices and holds them for the screen.
+///
+/// Marking as read is optimistic: the screen changes at once, then the change
+/// is saved. If the save fails, only the notices it changed become unread
+/// again.
 final class NoticesControllerProvider
     extends $AsyncNotifierProvider<NoticesController, NoticeBoard> {
   /// Loads the notices and holds them for the screen.
+  ///
+  /// Marking as read is optimistic: the screen changes at once, then the change
+  /// is saved. If the save fails, only the notices it changed become unread
+  /// again.
   NoticesControllerProvider._()
     : super(
         from: null,
@@ -36,9 +48,13 @@ final class NoticesControllerProvider
   NoticesController create() => NoticesController();
 }
 
-String _$noticesControllerHash() => r'f0899f94e50380a4d3a44f7e3e0875941ab3030d';
+String _$noticesControllerHash() => r'0ff9ecfd9b6453ed949da291db99969370a7e745';
 
 /// Loads the notices and holds them for the screen.
+///
+/// Marking as read is optimistic: the screen changes at once, then the change
+/// is saved. If the save fails, only the notices it changed become unread
+/// again.
 
 abstract class _$NoticesController extends $AsyncNotifier<NoticeBoard> {
   FutureOr<NoticeBoard> build();
