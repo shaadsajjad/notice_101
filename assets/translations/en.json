@@ -1,0 +1,38 @@
+{
+  "app": {
+    "title": "Notice 101",
+    "switch_language": "Switch to Bangla"
+  },
+  "notices": {
+    "title": "Notices",
+    "mark_all_read": "Mark all read",
+    "new_badge": "New",
+    "filter": {
+      "all": "All",
+      "unread": "Unread"
+    },
+    "category": {
+      "classes": "Classes",
+      "exams": "Exams",
+      "general": "General"
+    },
+    "empty": {
+      "title": "No notices yet",
+      "message": "New notices from your school show up here"
+    },
+    "caught_up": {
+      "title": "You're all caught up",
+      "message": "There are no unread notices"
+    },
+    "error": {
+      "title": "Couldn't load notices",
+      "message": "Check your connection and try again.",
+      "retry": "Retry"
+    },
+    "save_failed": {
+      "one": "Couldn't mark as read",
+      "all": "Couldn't mark all as read",
+      "retry": "Retry"
+    }
+  }
+}
