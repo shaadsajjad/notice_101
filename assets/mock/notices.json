@@ -1,0 +1,127 @@
+{
+  "server_time": "2026-12-15T20:00:00",
+  "notices": [
+    {
+      "id": "n_001",
+      "category": "classes",
+      "title_en": "Class rescheduled",
+      "title_bn": "ক্লাসের সময় পরিবর্তন",
+      "body_en": "Tomorrow's Math class moves from 4 PM to 5 PM.",
+      "body_bn": "আগামীকালের গণিত ক্লাস বিকাল ৪টার বদলে ৫টায় হবে।",
+      "published_at": "2026-12-15T09:45:00",
+      "is_read": false
+    },
+    {
+      "id": "n_002",
+      "category": "general",
+      "title_en": "Holiday notice",
+      "title_bn": "ছুটির বিজ্ঞপ্তি",
+      "body_en": "Classes will be off on Monday for the national holiday.",
+      "body_bn": "জাতীয় ছুটির কারণে সোমবার ক্লাস বন্ধ থাকবে।",
+      "published_at": "2026-12-15T11:59:59",
+      "is_read": true
+    },
+    {
+      "id": "n_003",
+      "category": "exams",
+      "title_en": "Exam reminder",
+      "title_bn": "পরীক্ষার অনুস্মারক",
+      "body_en": "Model Test 2 starts tomorrow at 10 AM. Be ready 10 minutes early.",
+      "body_bn": "মডেল টেস্ট ২ আগামীকাল সকাল ১০টায় শুরু হবে। ১০ মিনিট আগে প্রস্তুত থাকুন।",
+      "published_at": "2026-12-15T16:00:01",
+      "is_read": false
+    },
+    {
+      "id": "n_004",
+      "category": "general",
+      "title_en": "App update available",
+      "title_bn": "অ্যাপের নতুন সংস্করণ এসেছে",
+      "body_en": "Update the app to get the latest fixes and features.",
+      "body_bn": "সর্বশেষ ফিক্স ও ফিচার পেতে অ্যাপ আপডেট করুন।",
+      "published_at": "2026-12-15T17:30:00",
+      "is_read": true
+    },
+    {
+      "id": "n_005",
+      "category": "classes",
+      "title_en": "Live class recording available",
+      "title_bn": "লাইভ ক্লাসের রেকর্ডিং পাওয়া যাচ্ছে",
+      "body_en": "Yesterday's English class recording is now available.",
+      "body_bn": "গতকালের ইংরেজি ক্লাসের রেকর্ডিং এখন পাওয়া যাচ্ছে।",
+      "published_at": "2026-12-15T19:00:00",
+      "is_read": true
+    },
+    {
+      "id": "n_006",
+      "category": "exams",
+      "title_en": "Exam routine published",
+      "title_bn": "পরীক্ষার রুটিন প্রকাশিত হয়েছে",
+      "body_en": "The final exam routine is ready. Exams start on 3 January and run for two weeks. Check your subjects and exam hall before the first day.",
+      "body_bn": "বার্ষিক পরীক্ষার রুটিন প্রকাশিত হয়েছে। পরীক্ষা ৩ জানুয়ারি শুরু হয়ে দুই সপ্তাহ চলবে। প্রথম দিনের আগে আপনার বিষয় ও পরীক্ষার হল দেখে নিন।",
+      "published_at": "2026-12-15T18:00:00",
+      "is_read": false,
+      "attachment_url": "https://example.com/exam-routine.pdf"
+    },
+    {
+      "id": "n_007",
+      "category": "classes",
+      "title_en": "New live class added",
+      "title_bn": "নতুন লাইভ ক্লাস যোগ হয়েছে",
+      "body_en": "A Physics live class on motion has been added for Thursday at 6 PM.",
+      "body_bn": "বৃহস্পতিবার সন্ধ্যা ৬টায় গতি বিষয়ে পদার্থবিজ্ঞানের একটি লাইভ ক্লাস যোগ করা হয়েছে।",
+      "published_at": "2026-12-14T15:20:00",
+      "is_read": false
+    },
+    {
+      "id": "n_008",
+      "category": "general",
+      "title_en": "Fee reminder",
+      "title_bn": "বেতন পরিশোধের অনুস্মারক",
+      "body_en": "December fees are due by the 20th. Please contact the school office if you need more time.",
+      "body_bn": "ডিসেম্বর মাসের বেতন ২০ তারিখের মধ্যে পরিশোধ করুন। বাড়তি সময় লাগলে স্কুল অফিসে যোগাযোগ করুন।",
+      "published_at": "2026-12-13T10:00:00",
+      "is_read": true
+    },
+    {
+      "id": "n_009",
+      "category": "exams",
+      "title_en": "Model Test 1 results",
+      "title_bn": "মডেল টেস্ট ১-এর ফলাফল",
+      "body_en": "Model Test 1 results are out. Ask your class teacher if you want to review your answer sheet.",
+      "body_bn": "মডেল টেস্ট ১-এর ফলাফল প্রকাশিত হয়েছে। উত্তরপত্র দেখতে চাইলে শ্রেণি শিক্ষকের সঙ্গে কথা বলুন।",
+      "published_at": "2026-12-12T14:30:00",
+      "is_read": false
+    },
+    {
+      "id": "n_010",
+      "category": "general",
+      "title_en": "Library hours extended",
+      "title_bn": "লাইব্রেরির সময় বাড়ানো হয়েছে",
+      "body_en": "The library will stay open until 7 PM during the exam season.",
+      "body_bn": "পরীক্ষার সময় লাইব্রেরি সন্ধ্যা ৭টা পর্যন্ত খোলা থাকবে।",
+      "published_at": "2026-12-10T12:15:00",
+      "is_read": true
+    },
+    {
+      "id": "n_011",
+      "category": "classes",
+      "title_en": "Chemistry notes uploaded",
+      "title_bn": "রসায়নের নোট আপলোড হয়েছে",
+      "body_en": "Notes for Chapter 5 are now available. Read them before the next class.",
+      "body_bn": "পঞ্চম অধ্যায়ের নোট এখন পাওয়া যাচ্ছে। পরের ক্লাসের আগে পড়ে নিন।",
+      "published_at": "2026-12-09T17:45:00",
+      "is_read": true,
+      "attachment_url": "https://example.com/chemistry-chapter-5.pdf"
+    },
+    {
+      "id": "n_012",
+      "category": "general",
+      "title_en": "Science fair registration",
+      "title_bn": "বিজ্ঞান মেলার নিবন্ধন",
+      "body_en": "Registration for the science fair is open until 22 December. Teams can have up to three students.",
+      "body_bn": "বিজ্ঞান মেলার নিবন্ধন ২২ ডিসেম্বর পর্যন্ত চলবে। প্রতি দলে সর্বোচ্চ তিনজন শিক্ষার্থী থাকতে পারবে।",
+      "published_at": "2026-12-07T09:30:00",
+      "is_read": true
+    }
+  ]
+}
