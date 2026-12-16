@@ -109,8 +109,4 @@ The presentation layer uses only the `NoticesRepository` interface in `domain`. 
 - Test on real phones and older Android versions
 - Add search and load notices in pages, for a longer list
 
-## AI usage
 
-I built this project with Claude Code. It wrote the code, tests and documentation from my prompts. I worked one branch at a time, asked about the parts I wanted to understand, and committed and merged each branch myself.
-
-[docs/AI_PROMPTS.md](docs/AI_PROMPTS.md) has a prompt for each part of the app. They were written after the app was finished and are not a transcript of the original chat.
