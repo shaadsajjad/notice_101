@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:notice_101/app/app.dart';
 import 'package:notice_101/app/di/notices_providers.dart';
 import 'package:notice_101/app/localization/app_localization.dart';
+import 'package:notice_101/core/links/open_link.dart';
 import 'package:notice_101/features/notices/domain/notices_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -13,6 +14,7 @@ Future<void> pumpApp(
   WidgetTester tester,
   NoticesRepository repository, {
   Locale locale = AppLocalization.english,
+  OpenLink? openLink,
 }) async {
   // Translations are read from real asset files, which needs real async.
   await tester.runAsync(() async {
@@ -25,7 +27,10 @@ Future<void> pumpApp(
         fallbackLocale: AppLocalization.english,
         startLocale: locale,
         child: ProviderScope(
-          overrides: [noticesRepositoryProvider.overrideWithValue(repository)],
+          overrides: [
+            noticesRepositoryProvider.overrideWithValue(repository),
+            if (openLink != null) openLinkProvider.overrideWithValue(openLink),
+          ],
           child: const NoticeApp(),
         ),
       ),

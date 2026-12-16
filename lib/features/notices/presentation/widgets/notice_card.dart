@@ -1,11 +1,15 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:notice_101/app/localization/locale_keys.g.dart';
 import 'package:notice_101/app/theme/app_spacing.dart';
 import 'package:notice_101/features/notices/domain/notice.dart';
 import 'package:notice_101/features/notices/presentation/notice_text.dart';
+import 'package:notice_101/features/notices/presentation/widgets/attachment_chip.dart';
+import 'package:notice_101/features/notices/presentation/widgets/swipe_to_mark.dart';
 
-/// One notice in the list. Tapping it opens the full text in place.
+/// One notice in the list. Tapping it opens the full text in place, and
+/// swiping it switches between read and unread.
 ///
 /// Unread notices differ by more than colour: the title is bold and a "New"
 /// label is shown. Read ones fade back, using a colour that stays readable.
@@ -15,6 +19,7 @@ class NoticeCard extends StatelessWidget {
     required this.now,
     required this.isOpen,
     required this.onTap,
+    required this.onToggleRead,
     super.key,
   });
 
@@ -25,6 +30,7 @@ class NoticeCard extends StatelessWidget {
 
   final bool isOpen;
   final VoidCallback onTap;
+  final VoidCallback onToggleRead;
 
   static const _openDuration = Duration(milliseconds: 200);
 
@@ -32,36 +38,66 @@ class NoticeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
-    return MergeSemantics(
-      child: Semantics(
-        button: true,
-        expanded: isOpen,
-        child: Card(
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: AnimatedSize(
-                duration: reduceMotion ? Duration.zero : _openDuration,
-                curve: Curves.easeOut,
-                alignment: Alignment.topCenter,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _Header(notice: notice, now: now),
-                    if (isOpen) ...[
-                      const SizedBox(height: AppSpacing.md),
-                      Text(
-                        context.noticeBody(notice),
-                        style: Theme.of(context).textTheme.bodyMedium,
+    return SwipeToMark(
+      id: notice.id,
+      isRead: notice.isRead,
+      onSwiped: onToggleRead,
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            MergeSemantics(
+              child: Semantics(
+                button: true,
+                expanded: isOpen,
+                // Screen readers cannot swipe a card, so they get an action.
+                customSemanticsActions: {
+                  CustomSemanticsAction(
+                    label: context.tr(
+                      notice.isRead
+                          ? LocaleKeys.notices_swipe_unread
+                          : LocaleKeys.notices_swipe_read,
+                    ),
+                  ): onToggleRead,
+                },
+                child: InkWell(
+                  onTap: onTap,
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    child: AnimatedSize(
+                      duration: reduceMotion ? Duration.zero : _openDuration,
+                      curve: Curves.easeOut,
+                      alignment: Alignment.topCenter,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _Header(notice: notice, now: now),
+                          if (isOpen) ...[
+                            const SizedBox(height: AppSpacing.md),
+                            Text(
+                              context.noticeBody(notice),
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                          ],
+                        ],
                       ),
-                    ],
-                  ],
+                    ),
+                  ),
                 ),
               ),
             ),
-          ),
+            // Outside the tappable area, so it is a separate button.
+            if (notice.attachmentUrl case final url?)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  start: AppSpacing.md,
+                  end: AppSpacing.md,
+                  bottom: AppSpacing.sm,
+                ),
+                child: AttachmentChip(url: url),
+              ),
+          ],
         ),
       ),
     );

@@ -87,6 +87,15 @@ void main() {
     expect((await startApp().getNotices()).unreadIds, isEmpty);
   });
 
+  test('a notice marked unread stays unread after an app restart', () async {
+    // The server starts n_002 as read, so the saved change must win.
+    await startApp().markUnread('n_002');
+    expect((await startApp().getNotices()).unreadIds, contains('n_002'));
+
+    await startApp().markRead('n_002');
+    expect((await startApp().getNotices()).unreadIds, isNot(contains('n_002')));
+  });
+
   test('two saves at the same time are both kept', () async {
     final repository = startApp();
 

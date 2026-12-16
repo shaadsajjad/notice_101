@@ -34,7 +34,7 @@ void main() {
   test('a double tap saves once', () async {
     await Future.wait([controller.markRead('a'), controller.markRead('a')]);
 
-    expect(repository.saves, ['a']);
+    expect(repository.saves, ['read a']);
     expect(unread(), {'c'});
   });
 
@@ -55,29 +55,70 @@ void main() {
   });
 
   test('a failed save does not undo another one', () async {
-    repository.failSaves = true;
-    final failing = controller.markRead('a');
-    repository.failSaves = false;
-    final working = controller.markRead('c');
+    repository.failing.add('read a');
 
-    expect(await failing, isFalse);
-    expect(await working, isTrue);
+    final results = await Future.wait([
+      controller.markRead('a'),
+      controller.markRead('c'),
+    ]);
+
+    expect(results, [false, true]);
     expect(unread(), {'a'});
   });
 
   test('Mark all read wins over an earlier save that failed', () async {
-    repository.failSaves = true;
-    final failing = controller.markRead('a');
-    repository
-      ..failSaves = false
-      ..pendingSave = Completer<void>();
+    repository.failing.add('read a');
+    final one = controller.markRead('a');
     final all = controller.markAllRead();
 
-    await failing;
-    expect(unread(), {'a'});
-    repository.pendingSave!.complete();
+    await one;
+    expect(unread(), isEmpty);
     await all;
     expect(unread(), isEmpty);
+  });
+
+  test('a read notice can be marked unread', () async {
+    expect(await controller.markUnread('b'), isTrue);
+
+    expect(repository.saves, ['unread b']);
+    expect(unread(), {'a', 'b', 'c'});
+  });
+
+  test('a failed mark as unread turns the notice read again', () async {
+    repository.failSaves = true;
+    final saving = controller.markUnread('b');
+    expect(unread(), {'a', 'b', 'c'});
+
+    expect(await saving, isFalse);
+    expect(unread(), {'a', 'c'});
+  });
+
+  test('undo during a save reaches the server second', () async {
+    repository.pendingSave = Completer<void>();
+    final swipe = controller.markRead('a');
+    final undo = controller.markUnread('a');
+    await pumpEventQueue();
+
+    // The screen has the final state, but the undo waits its turn.
+    expect(unread(), {'a', 'c'});
+    expect(repository.saves, ['read a']);
+
+    repository.pendingSave!.complete();
+    expect(await Future.wait([swipe, undo]), [true, true]);
+    expect(repository.saves, ['read a', 'unread a']);
+    expect(unread(), {'a', 'c'});
+  });
+
+  test('a failed save that was already undone is not reported', () async {
+    repository.failing.add('read a');
+
+    final results = await Future.wait([
+      controller.markRead('a'),
+      controller.markUnread('a'),
+    ]);
+
+    expect(results, [true, true]);
+    expect(unread(), {'a', 'c'});
   });
 
   test('a refresh during a save does not turn the notice unread', () async {

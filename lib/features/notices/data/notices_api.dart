@@ -14,5 +14,7 @@ class NoticesApi {
 
   Future<void> markRead(String id) => _dio.post<void>('/notices/$id/read');
 
+  Future<void> markUnread(String id) => _dio.post<void>('/notices/$id/unread');
+
   Future<void> markAllRead() => _dio.post<void>('/notices/read-all');
 }

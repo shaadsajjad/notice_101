@@ -23,7 +23,7 @@ class MockApiAdapter implements HttpClientAdapter {
   final Future<String> Function() _loadJson;
   final Future<bool> Function() _isOnline;
 
-  static final _readOnePath = RegExp(r'^/notices/([^/]+)/read$');
+  static final _setReadPath = RegExp(r'^/notices/([^/]+)/(read|unread)$');
 
   /// Read from the JSON file on the first request, then reused.
   late final Future<Map<String, dynamic>> _database = _loadJson().then(
@@ -60,7 +60,7 @@ class MockApiAdapter implements HttpClientAdapter {
     return switch ((options.method, options.uri.path)) {
       ('GET', '/notices') => _getNotices(options, database, notices),
       ('POST', '/notices/read-all') => _markAllRead(notices),
-      ('POST', final path) => _markRead(path, notices),
+      ('POST', final path) => _setRead(path, notices),
       _ => _notFound(),
     };
   }
@@ -83,12 +83,15 @@ class MockApiAdapter implements HttpClientAdapter {
     });
   }
 
-  ResponseBody _markRead(String path, List<Map<String, dynamic>> notices) {
-    final id = _readOnePath.firstMatch(path)?.group(1);
+  /// `/unread` is not in the brief's API table. It was added for the swipe.
+  ResponseBody _setRead(String path, List<Map<String, dynamic>> notices) {
+    final match = _setReadPath.firstMatch(path);
+    final id = match?.group(1);
+    final isRead = match?.group(2) == 'read';
     for (final notice in notices) {
       if (notice['id'] == id) {
-        notice['is_read'] = true;
-        return _respond(HttpStatus.ok, {'id': id, 'is_read': true});
+        notice['is_read'] = isRead;
+        return _respond(HttpStatus.ok, {'id': id, 'is_read': isRead});
       }
     }
     return _notFound();

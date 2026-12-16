@@ -3,13 +3,20 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'notice_filter.g.dart';
 
+/// The filter chips, in the order they are shown.
 enum NoticeFilter {
   all,
-  unread;
+  unread,
+  exams,
+  classes,
+  general;
 
   bool matches(Notice notice) => switch (this) {
     all => true,
     unread => !notice.isRead,
+    exams => notice.category == NoticeCategory.exams,
+    classes => notice.category == NoticeCategory.classes,
+    general => notice.category == NoticeCategory.general,
   };
 }
 

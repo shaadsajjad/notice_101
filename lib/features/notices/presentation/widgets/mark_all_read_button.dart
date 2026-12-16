@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:notice_101/app/localization/locale_keys.g.dart';
 import 'package:notice_101/features/notices/presentation/controllers/notices_controller.dart';
-import 'package:notice_101/features/notices/presentation/widgets/retry_snack_bar.dart';
+import 'package:notice_101/features/notices/presentation/widgets/action_snack_bar.dart';
 
 /// Marks every notice as read. Disabled when there is nothing unread.
 class MarkAllReadButton extends ConsumerWidget {

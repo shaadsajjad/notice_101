@@ -19,6 +19,13 @@ class NoticesMessage extends StatelessWidget {
       _message = LocaleKeys.notices_caught_up_message,
       _onRetry = null;
 
+  /// The selected category has no notices.
+  const new categoryEmpty({super.key})
+    : _icon = Icons.campaign_outlined,
+      _title = LocaleKeys.notices_category_empty_title,
+      _message = LocaleKeys.notices_category_empty_message,
+      _onRetry = null;
+
   /// The notices could not be loaded.
   const new error({required VoidCallback this._onRetry, super.key})
     : _icon = Icons.warning_amber_rounded,

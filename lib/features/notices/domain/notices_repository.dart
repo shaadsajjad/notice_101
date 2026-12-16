@@ -8,6 +8,8 @@ abstract interface class NoticesRepository {
 
   Future<void> markRead(String id);
 
+  Future<void> markUnread(String id);
+
   /// Marks every notice as read. [ids] are the notices on screen, whose read
   /// state is also saved on the phone.
   Future<void> markAllRead(Iterable<String> ids);

@@ -25,6 +25,10 @@
       "title": "You're all caught up",
       "message": "There are no unread notices"
     },
+    "category_empty": {
+      "title": "No notices here yet",
+      "message": "There are no notices in this category"
+    },
     "error": {
       "title": "Couldn't load notices",
       "message": "Check your connection and try again.",
@@ -32,8 +36,22 @@
     },
     "save_failed": {
       "single": "Couldn't mark as read",
+      "unread": "Couldn't mark as unread",
       "all": "Couldn't mark all as read",
       "retry": "Retry"
+    },
+    "swipe": {
+      "read": "Mark as read",
+      "unread": "Mark as unread"
+    },
+    "marked": {
+      "read": "Marked as read",
+      "unread": "Marked as unread",
+      "undo": "Undo"
+    },
+    "attachment": {
+      "label": "Attachment",
+      "failed": "Couldn't open the attachment"
     },
     "unread_count": "{count} unread",
     "loading": "Loading notices",
