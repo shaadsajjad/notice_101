@@ -1,0 +1,14 @@
+# After changing the logo, run: dart run flutter_native_splash:create
+flutter_native_splash:
+  # The same background colours as the app, in light and dark.
+  color: "#FFFFFF"
+  color_dark: "#0B1A21"
+  image: design/logo/splash.png
+  android_12:
+    # Android 12 and later put the logo inside a circle of this colour.
+    image: design/logo/splash_android12.png
+    color: "#FFFFFF"
+    color_dark: "#0B1A21"
+    icon_background_color: "#0891B2"
+    icon_background_color_dark: "#0891B2"
+  web: false
