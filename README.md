@@ -109,4 +109,6 @@ The presentation layer uses only the `NoticesRepository` interface in `domain`. 
 - Test on real phones and older Android versions
 - Add search and load notices in pages, for a longer list
 
+## AI usage
 
+I built this project with Claude Code. See [docs/AI_PROMPTS.md](docs/AI_PROMPTS.md) for prompts covering each part of the app.
