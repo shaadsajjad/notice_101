@@ -38,9 +38,9 @@ abstract class NoticeDto with _$NoticeDto {
 
   factory fromJson(Map<String, dynamic> json) => _$NoticeDtoFromJson(json);
 
-  /// [isReadLocally] is the flag saved on this phone. A notice counts as read
-  /// if either side says so.
-  Notice toEntity({required bool isReadLocally}) => Notice(
+  /// [savedIsRead] is the student's last change on this phone. It wins over
+  /// the server's flag, and is null if the student never changed this notice.
+  Notice toEntity({required bool? savedIsRead}) => Notice(
     id: id,
     category: category,
     titleEn: titleEn,
@@ -48,7 +48,7 @@ abstract class NoticeDto with _$NoticeDto {
     bodyEn: bodyEn,
     bodyBn: bodyBn,
     publishedAt: publishedAt,
-    isRead: isRead || isReadLocally,
+    isRead: savedIsRead ?? isRead,
     attachmentUrl: attachmentUrl,
   );
 }

@@ -75,6 +75,16 @@ void main() {
     expect(unread.map((notice) => notice['id']), isNot(contains('n_001')));
   });
 
+  test('marking one notice unread changes the next load', () async {
+    final response = await dio.post<Map<String, dynamic>>(
+      '/notices/n_002/unread',
+    );
+
+    expect(response.data, {'id': 'n_002', 'is_read': false});
+    final unread = await getNotices(filter: 'unread');
+    expect(unread.map((notice) => notice['id']), contains('n_002'));
+  });
+
   test('read-all returns how many notices changed', () async {
     final unread = await getNotices(filter: 'unread');
 

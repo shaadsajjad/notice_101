@@ -13,10 +13,10 @@ class NoticesRepositoryImpl implements NoticesRepository {
   @override
   Future<NoticeBoard> getNotices() => _guard(() async {
     final response = await _api.getNotices();
-    final readIds = await _readFlags.load();
+    final savedFlags = await _readFlags.load();
     final notices = [
       for (final notice in response.notices)
-        notice.toEntity(isReadLocally: readIds.contains(notice.id)),
+        notice.toEntity(savedIsRead: savedFlags[notice.id]),
     ]..sort((a, b) => b.publishedAt.compareTo(a.publishedAt));
 
     return NoticeBoard(serverTime: response.serverTime, notices: notices);
@@ -27,13 +27,19 @@ class NoticesRepositoryImpl implements NoticesRepository {
   @override
   Future<void> markRead(String id) => _guard(() async {
     await _api.markRead(id);
-    await _readFlags.add([id]);
+    await _readFlags.save([id], isRead: true);
+  });
+
+  @override
+  Future<void> markUnread(String id) => _guard(() async {
+    await _api.markUnread(id);
+    await _readFlags.save([id], isRead: false);
   });
 
   @override
   Future<void> markAllRead(Iterable<String> ids) => _guard(() async {
     await _api.markAllRead();
-    await _readFlags.add(ids);
+    await _readFlags.save(ids, isRead: true);
   });
 
   /// Turns Dio, JSON and storage errors into one type the app understands.

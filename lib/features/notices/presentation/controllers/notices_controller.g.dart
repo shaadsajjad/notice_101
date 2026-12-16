@@ -10,25 +10,25 @@ part of 'notices_controller.dart';
 // ignore_for_file: type=lint, type=warning
 /// Loads the notices and holds them for the screen.
 ///
-/// Marking as read is optimistic: the screen changes at once, then the change
-/// is saved. If the save fails, only the notices it changed become unread
-/// again.
+/// Marking is optimistic. The screen shows the last saved notices ([_saved])
+/// with the waiting changes ([_waiting]) on top. A new change is therefore
+/// visible at once, and rolling back a failed one only means removing it.
 
 @ProviderFor(NoticesController)
 final noticesControllerProvider = NoticesControllerProvider._();
 
 /// Loads the notices and holds them for the screen.
 ///
-/// Marking as read is optimistic: the screen changes at once, then the change
-/// is saved. If the save fails, only the notices it changed become unread
-/// again.
+/// Marking is optimistic. The screen shows the last saved notices ([_saved])
+/// with the waiting changes ([_waiting]) on top. A new change is therefore
+/// visible at once, and rolling back a failed one only means removing it.
 final class NoticesControllerProvider
     extends $AsyncNotifierProvider<NoticesController, NoticeBoard> {
   /// Loads the notices and holds them for the screen.
   ///
-  /// Marking as read is optimistic: the screen changes at once, then the change
-  /// is saved. If the save fails, only the notices it changed become unread
-  /// again.
+  /// Marking is optimistic. The screen shows the last saved notices ([_saved])
+  /// with the waiting changes ([_waiting]) on top. A new change is therefore
+  /// visible at once, and rolling back a failed one only means removing it.
   NoticesControllerProvider._()
     : super(
         from: null,
@@ -48,13 +48,13 @@ final class NoticesControllerProvider
   NoticesController create() => NoticesController();
 }
 
-String _$noticesControllerHash() => r'0ff9ecfd9b6453ed949da291db99969370a7e745';
+String _$noticesControllerHash() => r'884175cfd09ce944c6adf482d4a4efe458cb9a25';
 
 /// Loads the notices and holds them for the screen.
 ///
-/// Marking as read is optimistic: the screen changes at once, then the change
-/// is saved. If the save fails, only the notices it changed become unread
-/// again.
+/// Marking is optimistic. The screen shows the last saved notices ([_saved])
+/// with the waiting changes ([_waiting]) on top. A new change is therefore
+/// visible at once, and rolling back a failed one only means removing it.
 
 abstract class _$NoticesController extends $AsyncNotifier<NoticeBoard> {
   FutureOr<NoticeBoard> build();

@@ -9,6 +9,7 @@ Notice buildNotice(
   bool isRead = false,
   DateTime? publishedAt,
   NoticeCategory category = NoticeCategory.exams,
+  String? attachmentUrl,
 }) => Notice(
   id: id,
   category: category,
@@ -18,6 +19,7 @@ Notice buildNotice(
   bodyBn: 'বিবরণ $id',
   publishedAt: publishedAt ?? DateTime(2026, 12, 15, 18),
   isRead: isRead,
+  attachmentUrl: attachmentUrl,
 );
 
 /// Answers at once, unless [pending] is set to hold a load open.
@@ -30,9 +32,13 @@ class FakeNoticesRepository implements NoticesRepository {
   Completer<void>? pending;
 
   bool failSaves = false;
+
+  /// Saves that fail even when [failSaves] is off, such as "read a".
+  final failing = <String>{};
+
   Completer<void>? pendingSave;
 
-  /// Every save asked for: a notice ID, or "all".
+  /// Every save that reached the repository: "read a", "unread a" or "all".
   final saves = <String>[];
 
   @override
@@ -47,16 +53,19 @@ class FakeNoticesRepository implements NoticesRepository {
   }
 
   @override
-  Future<void> markRead(String id) => _save(id);
+  Future<void> markRead(String id) => _save('read $id');
+
+  @override
+  Future<void> markUnread(String id) => _save('unread $id');
 
   @override
   Future<void> markAllRead(Iterable<String> ids) => _save('all');
 
   Future<void> _save(String what) async {
     saves.add(what);
-    // Read now, so a test can change the outcome for the next save.
-    final shouldFail = failSaves;
     await pendingSave?.future;
-    if (shouldFail) throw const NoticesException('fake');
+    if (failSaves || failing.contains(what)) {
+      throw const NoticesException('fake');
+    }
   }
 }

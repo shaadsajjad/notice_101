@@ -5,7 +5,8 @@ import 'package:notice_101/app/localization/locale_keys.g.dart';
 import 'package:notice_101/app/theme/app_spacing.dart';
 import 'package:notice_101/features/notices/presentation/controllers/notice_filter.dart';
 
-/// The All and Unread chips. They wrap onto a new line if space runs out.
+/// The All, Unread and category chips. One is selected at a time, and they
+/// wrap onto a new line if space runs out, as in the wireframe.
 class NoticeFilterChips extends ConsumerWidget {
   const new({super.key});
 
@@ -22,6 +23,9 @@ class NoticeFilterChips extends ConsumerWidget {
               context.tr(switch (filter) {
                 NoticeFilter.all => LocaleKeys.notices_filter_all,
                 NoticeFilter.unread => LocaleKeys.notices_filter_unread,
+                NoticeFilter.exams => LocaleKeys.notices_category_exams,
+                NoticeFilter.classes => LocaleKeys.notices_category_classes,
+                NoticeFilter.general => LocaleKeys.notices_category_general,
               }),
             ),
             selected: filter == selected,

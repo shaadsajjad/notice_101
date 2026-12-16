@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:notice_101/app/localization/app_localization.dart';
@@ -23,6 +24,11 @@ void main() {
 
   Finder badge(String count) =>
       find.descendant(of: find.byType(UnreadBadge), matching: find.text(count));
+
+  Future<void> swipe(WidgetTester tester, String title) async {
+    await tester.drag(find.text(title), const Offset(500, 0));
+    await tester.pumpAndSettle();
+  }
 
   Future<void> pullToRefresh(WidgetTester tester) async {
     await tester.fling(find.text('Title a'), const Offset(0, 400), 1000);
@@ -210,7 +216,7 @@ void main() {
     await tester.tap(find.text('Title a'));
     await tester.pumpAndSettle();
     expect(find.text('Body a'), findsNothing);
-    expect(repository.saves, ['a']);
+    expect(repository.saves, ['read a']);
   });
 
   testWidgets('a failed save turns the notice unread and Retry fixes it', (
@@ -283,6 +289,145 @@ void main() {
     expect(find.text('Title c'), findsOneWidget);
   });
 
+  testWidgets('a category chip shows only its notices', (tester) async {
+    await pumpApp(tester, repository);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Classes'));
+    await tester.pumpAndSettle();
+    expect(find.text('Title c'), findsOneWidget);
+    expect(find.text('Title a'), findsNothing);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Exams'));
+    await tester.pumpAndSettle();
+    expect(find.text('Title c'), findsNothing);
+    expect(find.text('Title a'), findsOneWidget);
+    expect(find.text('Title b'), findsOneWidget);
+  });
+
+  testWidgets('a category without notices says so', (tester) async {
+    await pumpApp(tester, repository);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'General'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('No notices here yet'), findsOneWidget);
+    expect(find.text("You're all caught up"), findsNothing);
+  });
+
+  testWidgets('swiping marks a notice read, and Undo puts it back', (
+    tester,
+  ) async {
+    await pumpApp(tester, repository);
+
+    await swipe(tester, 'Title a');
+    expect(find.text('Marked as read'), findsOneWidget);
+    expect(badge('1'), findsOneWidget);
+    // The card slides back and stays closed.
+    expect(find.text('Title a'), findsOneWidget);
+    expect(find.text('Body a'), findsNothing);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(badge('2'), findsOneWidget);
+    expect(repository.saves, ['read a', 'unread a']);
+  });
+
+  testWidgets('swiping a read notice marks it unread', (tester) async {
+    await pumpApp(tester, repository);
+
+    await swipe(tester, 'Title b');
+
+    expect(find.text('Marked as unread'), findsOneWidget);
+    expect(badge('3'), findsOneWidget);
+  });
+
+  testWidgets('a short drag changes nothing', (tester) async {
+    await pumpApp(tester, repository);
+
+    await tester.drag(find.text('Title a'), const Offset(100, 0));
+    await tester.pumpAndSettle();
+
+    expect(repository.saves, isEmpty);
+    expect(badge('2'), findsOneWidget);
+  });
+
+  testWidgets('a failed swipe rolls back and offers Retry', (tester) async {
+    repository.failSaves = true;
+    await pumpApp(tester, repository);
+
+    await swipe(tester, 'Title b');
+    expect(find.text("Couldn't mark as unread"), findsOneWidget);
+    expect(badge('2'), findsOneWidget);
+
+    repository.failSaves = false;
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(badge('3'), findsOneWidget);
+  });
+
+  testWidgets('with the Unread chip, a swiped notice leaves and Undo '
+      'brings it back', (tester) async {
+    await pumpApp(tester, repository);
+    await tester.tap(find.text('Unread'));
+    await tester.pumpAndSettle();
+
+    await swipe(tester, 'Title a');
+    expect(find.text('Title a'), findsNothing);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(find.text('Title a'), findsOneWidget);
+  });
+
+  testWidgets('a screen reader can mark a notice without swiping', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pumpApp(tester, repository);
+
+    tester.semantics.customAction(
+      find.semantics.byLabel(RegExp('Title a')),
+      const CustomSemanticsAction(label: 'Mark as read'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(repository.saves, ['read a']);
+    semantics.dispose();
+  });
+
+  testWidgets('the attachment chip opens the link, not the notice', (
+    tester,
+  ) async {
+    const url = 'https://example.com/routine.pdf';
+    repository.notices = [
+      buildNotice('a', attachmentUrl: url),
+      buildNotice('b'),
+    ];
+    final opened = <String>[];
+    var canOpen = false;
+    await pumpApp(
+      tester,
+      repository,
+      openLink: (url) async {
+        opened.add(url);
+        return canOpen;
+      },
+    );
+    expect(find.text('Attachment'), findsOneWidget);
+
+    await tester.tap(find.text('Attachment'));
+    await tester.pumpAndSettle();
+    expect(find.text("Couldn't open the attachment"), findsOneWidget);
+
+    canOpen = true;
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(opened, [url, url]);
+    expect(find.text("Couldn't open the attachment"), findsNothing);
+    expect(find.text('Body a'), findsNothing);
+    expect(repository.saves, isEmpty);
+  });
+
   testWidgets('fits a small phone with large text', (tester) async {
     tester.view
       ..physicalSize = const Size(320, 568)
@@ -290,6 +435,8 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    repository.notices.add(buildNotice('d', attachmentUrl: 'https://x.com'));
 
     for (final locale in AppLocalization.supportedLocales) {
       await pumpApp(tester, repository, locale: locale);

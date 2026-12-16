@@ -9,10 +9,10 @@ import 'package:notice_101/features/notices/domain/notice.dart';
 import 'package:notice_101/features/notices/domain/notice_board.dart';
 import 'package:notice_101/features/notices/presentation/controllers/notice_filter.dart';
 import 'package:notice_101/features/notices/presentation/controllers/notices_controller.dart';
+import 'package:notice_101/features/notices/presentation/widgets/action_snack_bar.dart';
 import 'package:notice_101/features/notices/presentation/widgets/notice_card.dart';
 import 'package:notice_101/features/notices/presentation/widgets/notice_filter_chips.dart';
 import 'package:notice_101/features/notices/presentation/widgets/notices_message.dart';
-import 'package:notice_101/features/notices/presentation/widgets/retry_snack_bar.dart';
 
 /// The loaded notices with their filter chips and pull to refresh.
 class NoticesList extends ConsumerStatefulWidget {
@@ -37,20 +37,43 @@ class _NoticesListState extends ConsumerState<NoticesList> {
     setState(() {
       isOpening ? _openIds.add(notice.id) : _openIds.remove(notice.id);
     });
-    if (isOpening) unawaited(_markRead(notice.id));
+    if (isOpening) unawaited(_mark(notice.id, isRead: true));
   }
 
-  Future<void> _markRead(String id) async {
-    final succeeded = await ref
-        .read(noticesControllerProvider.notifier)
-        .markRead(id);
+  /// Called by a swipe. The save starts at once, and Undo is a second save
+  /// that puts the notice back.
+  void _toggleRead(Notice notice) {
+    final isRead = !notice.isRead;
+    unawaited(_mark(notice.id, isRead: isRead));
+    showUndoSnackBar(
+      context,
+      message: context.tr(
+        isRead
+            ? LocaleKeys.notices_marked_read
+            : LocaleKeys.notices_marked_unread,
+      ),
+      onUndo: () {
+        if (mounted) unawaited(_mark(notice.id, isRead: !isRead));
+      },
+    );
+  }
+
+  Future<void> _mark(String id, {required bool isRead}) async {
+    final controller = ref.read(noticesControllerProvider.notifier);
+    final succeeded = isRead
+        ? await controller.markRead(id)
+        : await controller.markUnread(id);
     if (succeeded || !mounted) return;
 
     showRetrySnackBar(
       context,
-      message: context.tr(LocaleKeys.notices_save_failed_single),
+      message: context.tr(
+        isRead
+            ? LocaleKeys.notices_save_failed_single
+            : LocaleKeys.notices_save_failed_unread,
+      ),
       onRetry: () {
-        if (mounted) unawaited(_markRead(id));
+        if (mounted) unawaited(_mark(id, isRead: isRead));
       },
     );
   }
@@ -100,9 +123,11 @@ class _NoticesListState extends ConsumerState<NoticesList> {
               sliver: SliverToBoxAdapter(child: NoticeFilterChips()),
             ),
             if (notices.isEmpty)
-              const SliverFillRemaining(
+              SliverFillRemaining(
                 hasScrollBody: false,
-                child: NoticesMessage.caughtUp(),
+                child: filter == NoticeFilter.unread
+                    ? const NoticesMessage.caughtUp()
+                    : const NoticesMessage.categoryEmpty(),
               )
             else
               SliverSafeArea(
@@ -118,6 +143,7 @@ class _NoticesListState extends ConsumerState<NoticesList> {
                     now: board.serverTime,
                     isOpen: _isOpen(notices[index]),
                     onTap: () => _toggle(notices[index]),
+                    onToggleRead: () => _toggleRead(notices[index]),
                   ),
                 ),
               ),
