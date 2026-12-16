@@ -1,0 +1,14 @@
+# After changing the logo, run: dart run flutter_launcher_icons
+# It also sets a wrong value in ios/Runner.xcodeproj/project.pbxproj
+# (..._SYMBOL_EXTENSIONS = AppIcon), so undo the change to that file.
+flutter_launcher_icons:
+  image_path: design/logo/icon.png
+  android: true
+  adaptive_icon_background: "#0891B2"
+  adaptive_icon_foreground: design/logo/mark.png
+  # One-colour version, used when the phone has themed icons turned on.
+  adaptive_icon_monochrome: design/logo/mark_mono.png
+  ios: true
+  remove_alpha_ios: true
+  image_path_ios_dark_transparent: design/logo/mark.png
+  image_path_ios_tinted_grayscale: design/logo/mark_mono.png

@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Without this, Android reports release builds as offline. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="Notice 101"
         android:name="${applicationName}"

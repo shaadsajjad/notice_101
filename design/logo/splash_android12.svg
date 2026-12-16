@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <g transform="translate(512 512) scale(0.78) translate(-512 -512)">
+  <defs>
+    <!-- Leaves a gap around the unread dot. -->
+    <mask id="gap" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+      <rect width="1024" height="1024" fill="white"/>
+      <circle cx="724" cy="262" r="132" fill="black"/>
+    </mask>
+  </defs>
+  <g transform="translate(-24 24)">
+    <rect x="282" y="232" width="460" height="560" rx="84" fill="#FFFFFF" mask="url(#gap)"/>
+    <rect x="362" y="390" width="200" height="60" rx="30" fill="#0891B2"/>
+    <rect x="362" y="510" width="300" height="48" rx="24" fill="#A5D8E6"/>
+    <rect x="362" y="606" width="210" height="48" rx="24" fill="#A5D8E6"/>
+    <circle cx="724" cy="262" r="96" fill="#E5484D"/>
+  </g>
+  </g>
+</svg>
